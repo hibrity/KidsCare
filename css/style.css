@@ -72,6 +72,16 @@ tr:last-child td{border-bottom:none}
 #qrBox canvas,#qrBox img{width:220px;height:220px;image-rendering:pixelated}
 #scannerBox{background:#000;border-radius:14px;overflow:hidden;margin-bottom:10px}
 #scannerBox video{width:100%;max-height:340px;display:block}
+#sidebar .nav-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+#sidebar .nav-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:rgba(255,255,255,.06);border:1px solid #3a3470;border-radius:14px;padding:13px 4px;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:#cfcbea}
+#sidebar .nav-card .ico{font-size:20px;line-height:1}
+#sidebar .nav-card:hover,#sidebar .nav-card.active{background:var(--pri);border-color:var(--pri);color:#fff}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.menu-card{background:var(--card);border:2px solid transparent;border-radius:16px;padding:18px;cursor:pointer;box-shadow:0 2px 8px rgba(30,30,60,.06);transition:transform .12s ease,border-color .12s ease}
+.menu-card:hover{transform:translateY(-2px);border-color:var(--pri)}
+.menu-card .ico{font-size:26px;line-height:1}
+.menu-card .ttl{font-weight:800;margin-top:8px;font-size:14px}
+.menu-card .sub{font-size:12px;color:var(--mut);margin-top:3px}
 .notif-list{max-height:60vh;overflow:auto}
 .notif-list .n{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
 .notif-list .n small{display:block;color:var(--mut);margin-top:2px}

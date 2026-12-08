@@ -9,8 +9,8 @@ function closeMenu() { $('#sidebar').classList.remove('open'); $('#overlay').cla
 function printHTML(html) { $('#printArea').innerHTML = html; window.print() }
 
 const NAV = {
-  admin: [['dashboard', '📊 Dashboard'], ['attendance', '⏰ Frequência'], ['children', '🧒 Crianças'], ['guardians', '👨‍👩‍👧 Responsáveis'], ['educators', '👩‍🏫 Educadores'], ['finance', '💰 Financeiro'], ['chat', '💬 Chat'], ['settings', '⚙️ Configurações']],
-  educator: [['edu_day', '⏰ Meu Dia / QR'], ['edu_report', '📝 Diário de Bordo'], ['attendance', '📋 Frequência'], ['chat', '💬 Chat']]
+  admin: [['menu', '🏠 Início'], ['dashboard', '📊 Dashboard'], ['attendance', '⏰ Frequência'], ['children', '🧒 Crianças'], ['guardians', '👨‍👩‍👧 Responsáveis'], ['educators', '👩‍🏫 Educadores'], ['finance', '💰 Financeiro'], ['chat', '💬 Chat'], ['settings', '⚙️ Configurações']],
+  educator: [['menu', '🏠 Início'], ['edu_day', '⏰ Meu Dia / QR'], ['edu_report', '📝 Diário de Bordo'], ['attendance', '📋 Frequência'], ['chat', '💬 Chat']]
 };
 
 function todayNotifs() {
@@ -25,7 +25,7 @@ function doLogin() {
     if (res.roleBlocked) return toast('Este portal é para instituição/educadores. Use o Portal do Responsável.', 1);
     state.user = res;
     KC.startSession(res);
-    state.view = res.role === 'admin' ? 'dashboard' : 'edu_day';
+    state.view = 'menu';
     $('#loginScreen').classList.add('hidden');
     $('#app').classList.remove('hidden');
     render();
@@ -39,13 +39,13 @@ function nav(v) { state.view = v; closeMenu(); render(); window.scrollTo(0, 0) }
 function render() {
   const role = state.user.role;
   $('#sidebar').innerHTML = '<div class="brand">🏫 KidsCare</div><div class="sub">PORTAL DO CUIDADOR</div>'
-    + NAV[role].map(n => '<a class="' + (state.view === n[0] ? 'active' : '') + '" onclick="nav(\'' + n[0] + '\')">' + n[1] + '</a>').join('')
+    + '<div class="nav-grid">' + NAV[role].map(n => '<div class="nav-card' + (state.view === n[0] ? ' active' : '') + '" onclick="nav(\'' + n[0] + '\')"><span class="ico">' + n[1].split(' ')[0] + '</span><span>' + KC.esc(n[1].split(' ').slice(1).join(' ')) + '</span></div>').join('') + '</div>'
     + '<div class="divider"></div><a href="responsavel.html">👨‍👩‍👧 Portal do Responsável</a><a onclick="openPassModal()">🔑 Alterar senha</a><a onclick="logout()">🚪 Sair</a>';
   const cnt = todayNotifs().length;
   $('#topbar').innerHTML = '<button id="menuBtn" onclick="toggleMenu()">☰</button><h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1>'
     + '<div class="top-actions"><button id="bellBtn" onclick="openNotifs()">🔔' + (cnt ? '<span class="cnt">' + cnt + '</span>' : '') + '</button></div>'
     + '<div class="user">👤 ' + KC.esc(state.user.name.split(' ')[0]) + '<b>' + (role === 'admin' ? 'Instituição' : 'Educador') + '</b></div>';
-  const V = { dashboard: vDashboard, attendance: vAttendance, children: vChildren, guardians: vGuardians, educators: vEducators, finance: vFinance, chat: vChat, settings: vSettings, edu_day: vEduDay, edu_report: vReport };
+  const V = { menu: vMenu, dashboard: vDashboard, attendance: vAttendance, children: vChildren, guardians: vGuardians, educators: vEducators, finance: vFinance, chat: vChat, settings: vSettings, edu_day: vEduDay, edu_report: vReport };
   $('#content').innerHTML = V[state.view]();
 }
 
@@ -73,6 +73,37 @@ function presentRows() {
     const c = KC.calcSession(s);
     return '<tr><td><b>' + KC.esc(KC.childName(s.childId)) + '</b></td><td>' + KC.fmtDT(s.checkIn) + '</td><td>' + KC.fmtDur(c.raw) + '</td><td>' + KC.fmtBRL(c.amount) + '</td><td><button class="btn sm ok" onclick="doToggle(\'' + s.childId + '\')">Saída</button></td></tr>';
   }).join('') || '<tr><td colspan="5">Ninguém presente.</td></tr>';
+}
+
+function vMenu() {
+  const role = state.user.role;
+  const today = new Date().toDateString();
+  const present = KC.DB.sessions.filter(s => !s.checkOut).length;
+  const todays = KC.DB.sessions.filter(s => new Date(s.checkIn).toDateString() === today);
+  const openInv = KC.DB.invoices.filter(i => i.status !== 'paid');
+  const msgsToday = KC.DB.messages.filter(m => new Date(m.time).toDateString() === today).length;
+  const stats = {
+    dashboard: present + ' presentes agora',
+    attendance: todays.length + ' registros hoje',
+    children: KC.DB.children.length + ' cadastradas',
+    guardians: KC.DB.guardians.length + ' vínculos ativos',
+    educators: KC.DB.educators.length + ' na equipe',
+    finance: openInv.length + ' faturas abertas · ' + KC.fmtBRL(openInv.reduce((t, i) => t + i.total, 0)),
+    chat: msgsToday + ' mensagens hoje',
+    settings: KC.fmtBRL(KC.DB.settings.hourlyRate) + '/hora · tolerância ' + KC.DB.settings.graceMinutes + 'min',
+    edu_day: present + ' crianças presentes',
+    edu_report: 'registro de hoje pendente'
+  };
+  const repToday = KC.DB.reports.find(x => x.date === today);
+  if (role === 'educator') stats.edu_report = repToday ? 'diário de hoje salvo' : 'diário de hoje pendente';
+  return '<h2>👋 Olá, ' + KC.esc(state.user.name.split(' ')[0]) + '</h2>'
+    + '<p style="color:var(--mut);margin-bottom:14px">' + KC.esc(KC.DB.settings.institutionName) + ' · ' + new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p>'
+    + '<div class="menu-grid">'
+    + NAV[role].filter(n => n[0] !== 'menu').map(n => {
+      const parts = n[1].split(' ');
+      return '<div class="menu-card" onclick="nav(\'' + n[0] + '\')"><div class="ico">' + parts[0] + '</div><div class="ttl">' + KC.esc(parts.slice(1).join(' ')) + '</div><div class="sub">' + KC.esc(stats[n[0]] || '') + '</div></div>';
+    }).join('')
+    + '</div>';
 }
 
 function vDashboard() {
@@ -365,7 +396,7 @@ KC.onSync(() => { if (state.user) render() });
   const u = KC.currentUser();
   if (u && (u.role === 'admin' || u.role === 'educator')) {
     state.user = u;
-    state.view = u.role === 'admin' ? 'dashboard' : 'edu_day';
+    state.view = 'menu';
     $('#app').classList.remove('hidden');
     render();
   } else {
