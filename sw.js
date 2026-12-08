@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kidscare-v3';
+const CACHE_NAME = 'kidscare-v4';
 const ASSETS = [
   './',
   './index.html',

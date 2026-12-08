@@ -11,6 +11,11 @@ const NAV = {
   educator: [['menu', '🏠 Início'], ['edu_day', '⏰ Meu Dia / QR'], ['edu_report', '📝 Diário de Bordo'], ['attendance', '📋 Frequência'], ['chat', '💬 Chat']]
 };
 
+const TABS = {
+  admin: [['menu', '🏠', 'Início'], ['dashboard', '📊', 'Painel'], ['attendance', '⏰', 'Frequência'], ['chat', '💬', 'Chat'], ['finance', '💰', 'Financeiro']],
+  educator: [['menu', '🏠', 'Início'], ['edu_day', '⏰', 'Meu Dia'], ['edu_report', '📝', 'Diário'], ['attendance', '📋', 'Frequência'], ['chat', '💬', 'Chat']]
+};
+
 function todayNotifs() {
   const today = new Date().toDateString();
   return KC.DB.notifs.filter(n => (n.forRole === 'all' || n.forRole === state.user.role) && new Date(n.time).toDateString() === today);
@@ -30,17 +35,20 @@ function doLogin() {
   });
 }
 function fillLogin(e) { $('#loginEmail').value = e; $('#loginPass').value = '123456' }
-function logout() { KC.endSession(); state.user = null; $('#app').classList.add('hidden'); $('#loginScreen').classList.remove('hidden') }
+function logout() { KC.endSession(); state.user = null; $('#tabbar').classList.add('hidden'); document.body.classList.remove('shell-mobile'); $('#app').classList.add('hidden'); $('#loginScreen').classList.remove('hidden') }
 
 function nav(v) { state.view = v; render(); window.scrollTo(0, 0) }
 
 function render() {
   const role = state.user.role;
-  const back = state.view !== 'menu' ? '<button class="btn ghost sm" style="width:auto" onclick="nav(\'menu\')">← Início</button>' : '';
+  document.body.classList.add('shell-mobile');
   const cnt = todayNotifs().length;
-  $('#topbar').innerHTML = back + '<h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1>'
+  $('#topbar').innerHTML = '<h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1>'
     + '<div class="top-actions"><button id="bellBtn" onclick="openNotifs()">🔔' + (cnt ? '<span class="cnt">' + cnt + '</span>' : '') + '</button></div>'
     + '<div class="user">👤 ' + KC.esc(state.user.name.split(' ')[0]) + '<b>' + (role === 'admin' ? 'Instituição' : 'Educador') + '</b></div>';
+  const tb = $('#tabbar');
+  tb.classList.remove('hidden');
+  tb.innerHTML = TABS[role].map(t => '<div class="tab' + (state.view === t[0] ? ' active' : '') + '" onclick="nav(\'' + t[0] + '\')"><span class="ico">' + t[1] + '</span><span>' + t[2] + '</span></div>').join('');
   const V = { menu: vMenu, dashboard: vDashboard, attendance: vAttendance, children: vChildren, guardians: vGuardians, educators: vEducators, finance: vFinance, chat: vChat, settings: vSettings, edu_day: vEduDay, edu_report: vReport };
   $('#content').innerHTML = V[state.view]();
 }
