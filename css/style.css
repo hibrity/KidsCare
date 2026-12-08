@@ -85,6 +85,15 @@ body.shell-mobile #topbar{padding:12px 14px}
 .menu-card .ico{font-size:26px;line-height:1}
 .menu-card .ttl{font-weight:800;margin-top:8px;font-size:13px}
 .menu-card .sub{font-size:11px;color:var(--mut);margin-top:3px}
+@media (min-width:900px){
+body.shell-mobile #content{max-width:1080px;padding:28px 32px 120px}
+body.shell-mobile #topbar{padding:14px 28px}
+#tabbar{left:50%;right:auto;transform:translateX(-50%);bottom:18px;width:auto;border-radius:999px;padding:6px 10px}
+#tabbar .tab{flex:0 0 auto;flex-direction:row;gap:8px;padding:9px 18px;font-size:12px}
+#tabbar .tab .ico{font-size:17px}
+.menu-grid{grid-template-columns:repeat(4,1fr)}
+.menu-card{padding:20px 14px;text-align:left}
+}
 .notif-list{max-height:60vh;overflow:auto}
 .notif-list .n{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
 .notif-list .n small{display:block;color:var(--mut);margin-top:2px}
