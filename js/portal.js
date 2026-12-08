@@ -4,8 +4,6 @@ const state = { user: null, view: '', chatChild: null, edit: null, repChild: nul
 function toast(msg, err) { const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg; $('#toasts').appendChild(t); setTimeout(() => t.remove(), 3500) }
 function openModal(title, body, foot) { $('#modalTitle').textContent = title; $('#modalBody').innerHTML = body; $('#modalFoot').innerHTML = foot || ''; $('#modal').classList.add('show') }
 function closeModal() { $('#modal').classList.remove('show'); stopCamera() }
-function toggleMenu() { $('#sidebar').classList.toggle('open'); $('#overlay').classList.toggle('show') }
-function closeMenu() { $('#sidebar').classList.remove('open'); $('#overlay').classList.remove('show') }
 function printHTML(html) { $('#printArea').innerHTML = html; window.print() }
 
 const NAV = {
@@ -32,17 +30,15 @@ function doLogin() {
   });
 }
 function fillLogin(e) { $('#loginEmail').value = e; $('#loginPass').value = '123456' }
-function logout() { KC.endSession(); state.user = null; closeMenu(); $('#app').classList.add('hidden'); $('#loginScreen').classList.remove('hidden') }
+function logout() { KC.endSession(); state.user = null; $('#app').classList.add('hidden'); $('#loginScreen').classList.remove('hidden') }
 
-function nav(v) { state.view = v; closeMenu(); render(); window.scrollTo(0, 0) }
+function nav(v) { state.view = v; render(); window.scrollTo(0, 0) }
 
 function render() {
   const role = state.user.role;
-  $('#sidebar').innerHTML = '<div class="brand">🏫 KidsCare</div><div class="sub">PORTAL DO CUIDADOR</div>'
-    + '<div class="nav-grid">' + NAV[role].map(n => '<div class="nav-card' + (state.view === n[0] ? ' active' : '') + '" onclick="nav(\'' + n[0] + '\')"><span class="ico">' + n[1].split(' ')[0] + '</span><span>' + KC.esc(n[1].split(' ').slice(1).join(' ')) + '</span></div>').join('') + '</div>'
-    + '<div class="divider"></div><a href="responsavel.html">👨‍👩‍👧 Portal do Responsável</a><a onclick="openPassModal()">🔑 Alterar senha</a><a onclick="logout()">🚪 Sair</a>';
+  const back = state.view !== 'menu' ? '<button class="btn ghost sm" style="width:auto" onclick="nav(\'menu\')">← Início</button>' : '';
   const cnt = todayNotifs().length;
-  $('#topbar').innerHTML = '<button id="menuBtn" onclick="toggleMenu()">☰</button><h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1>'
+  $('#topbar').innerHTML = back + '<h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1>'
     + '<div class="top-actions"><button id="bellBtn" onclick="openNotifs()">🔔' + (cnt ? '<span class="cnt">' + cnt + '</span>' : '') + '</button></div>'
     + '<div class="user">👤 ' + KC.esc(state.user.name.split(' ')[0]) + '<b>' + (role === 'admin' ? 'Instituição' : 'Educador') + '</b></div>';
   const V = { menu: vMenu, dashboard: vDashboard, attendance: vAttendance, children: vChildren, guardians: vGuardians, educators: vEducators, finance: vFinance, chat: vChat, settings: vSettings, edu_day: vEduDay, edu_report: vReport };
@@ -103,7 +99,12 @@ function vMenu() {
       const parts = n[1].split(' ');
       return '<div class="menu-card" onclick="nav(\'' + n[0] + '\')"><div class="ico">' + parts[0] + '</div><div class="ttl">' + KC.esc(parts.slice(1).join(' ')) + '</div><div class="sub">' + KC.esc(stats[n[0]] || '') + '</div></div>';
     }).join('')
-    + '</div>';
+    + '</div>'
+    + '<div class="toolbar" style="margin-top:18px"><div>'
+    + '<a href="responsavel.html"><button class="btn ghost sm">👨‍👩‍👧 Portal do Responsável</button></a>'
+    + '<button class="btn ghost sm" onclick="openPassModal()">🔑 Alterar senha</button>'
+    + '<button class="btn sm" onclick="logout()">🚪 Sair</button>'
+    + '</div></div>';
 }
 
 function vDashboard() {
