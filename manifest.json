@@ -1,14 +1,14 @@
 {
-  "name": "KidsCare - Portal do Responsável",
+  "name": "KidsCare — Creche em tempo real",
   "short_name": "KidsCare",
-  "description": "Acompanhe seus filhos em tempo real",
+  "description": "Portal da instituição e dos responsáveis: frequência, QR de chegada, diário, chat e financeiro",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f9f7",
-  "theme_color": "#00b894",
+  "background_color": "#f4f5fb",
+  "theme_color": "#6c5ce7",
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
