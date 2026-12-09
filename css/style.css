@@ -12,23 +12,14 @@ h1{font-size:22px}h2{font-size:17px;margin-bottom:12px}h3{font-size:15px}
 .login-box .logo{font-size:34px;text-align:center}.login-box h1{text-align:center;margin:6px 0 2px}
 .login-box p{text-align:center;color:var(--mut);font-size:13px;margin-bottom:18px}
 #app{display:flex;min-height:100vh}
-#sidebar{width:235px;background:var(--dark);color:#cfcbea;padding:18px 12px;position:sticky;top:0;height:100vh;flex-shrink:0}
-#sidebar .brand{color:#fff;font-weight:800;font-size:18px;margin:4px 10px}
-#sidebar .sub{color:#9a94d6;font-size:11px;margin:0 10px 18px}
-#sidebar a{display:flex;gap:10px;align-items:center;color:#cfcbea;text-decoration:none;padding:12px;border-radius:10px;font-size:14px;margin-bottom:2px;cursor:pointer}
-#sidebar a.active,#sidebar a:hover{background:var(--pri);color:#fff}
-#sidebar .divider{border-top:1px solid #3a3470;margin:12px 6px}
 #mainWrap{flex:1;display:flex;flex-direction:column;min-width:0}
 #topbar{background:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 #topbar h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #topbar .user{font-size:13px;color:var(--mut);text-align:right}
 #topbar .top-actions{display:flex;align-items:center;gap:8px}
-#menuBtn{display:none;background:#eef0ff;color:var(--pri);font-size:18px;padding:8px 12px}
 #bellBtn{position:relative;background:#eef0ff;color:var(--pri);font-size:16px;padding:8px 12px}
 #bellBtn .cnt{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;font-size:10px;font-weight:800;border-radius:12px;padding:2px 6px}
 #content{padding:24px;max-width:1200px;width:100%;margin:0 auto}
-#overlay{position:fixed;inset:0;background:rgba(10,5,40,.5);z-index:30;display:none}
-#overlay.show{display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
 .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(30,30,60,.06)}
 .card .num{font-size:24px;font-weight:800;margin-top:4px}.card .lbl{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
@@ -95,9 +86,6 @@ body.shell-mobile #topbar{padding:14px 28px}
 .notif-list .n small{display:block;color:var(--mut);margin-top:2px}
 .empty{padding:14px;color:var(--mut);font-size:13px}
 @media (max-width:900px){
-#sidebar{position:fixed;left:0;top:0;z-index:40;transform:translateX(-105%);transition:transform .25s ease;width:250px}
-#sidebar.open{transform:none;box-shadow:0 0 50px rgba(0,0,0,.45)}
-#menuBtn{display:inline-block}
 #topbar h1{font-size:16px}
 #topbar .user{font-size:11px}#topbar .user b{display:block}
 #content{padding:14px}.grid2{grid-template-columns:1fr}
@@ -109,7 +97,6 @@ body.shell-mobile #topbar{padding:14px 28px}
 }
 @media (max-width:520px){
 body{font-size:14px}h1{font-size:15px}h2{font-size:15px}
-button{width:100%;padding:13px}.btn.sm{width:auto;padding:8px 12px}#menuBtn{width:auto}#bellBtn{width:auto}
 .modal-foot button{flex:1}.cards{grid-template-columns:1fr 1fr;gap:8px}
 .card{padding:12px}.card .num{font-size:18px}
 th,td{padding:9px 10px;font-size:12px}

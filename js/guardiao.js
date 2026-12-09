@@ -4,11 +4,10 @@ const state = { user: null, view: 'home', chatChild: null, repChild: null, qrChi
 function toast(msg, err) { const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg; $('#toasts').appendChild(t); setTimeout(() => t.remove(), 3500) }
 function openModal(title, body, foot) { $('#modalTitle').textContent = title; $('#modalBody').innerHTML = body; $('#modalFoot').innerHTML = foot || ''; $('#modal').classList.add('show') }
 function closeModal() { $('#modal').classList.remove('show') }
-function toggleMenu() { $('#sidebar').classList.toggle('open'); $('#overlay').classList.toggle('show') }
-function closeMenu() { $('#sidebar').classList.remove('open'); $('#overlay').classList.remove('show') }
 function printHTML(html) { $('#printArea').innerHTML = html; window.print() }
 
 const NAV = [['home', '🏠 Início'], ['qr', '📷 Meu QR'], ['diario', '📝 Diário'], ['financeiro', '💰 Financeiro'], ['chat', '💬 Chat'], ['perfil', '⚙️ Perfil']];
+const TABS = [['home', '🏠', 'Início'], ['qr', '📷', 'Meu QR'], ['diario', '📝', 'Diário'], ['financeiro', '💰', 'Financeiro'], ['chat', '💬', 'Chat']];
 const BRAND = { logo: '👶', sub: 'APP DOS PAIS' };
 
 function myLinks() { return KC.childrenOfUser(state.user.id) }
@@ -22,7 +21,7 @@ function doLogin() {
   const email = $('#loginEmail').value, pass = $('#loginPass').value;
   KC.login(email, pass, ['guardian']).then(res => {
     if (!res) return toast('E-mail ou senha inválidos', 1);
-    if (res.roleBlocked) return toast('Este portal é para responsáveis. A instituição deve usar o Portal do Cuidador.', 1);
+    if (res.roleBlocked) return toast('Este app é para responsáveis. O cuidador(a) deve usar o App do Cuidador.', 1);
     state.user = res;
     KC.startSession(res);
     $('#loginScreen').classList.add('hidden');
@@ -30,25 +29,25 @@ function doLogin() {
     render();
   });
 }
-function logout() { KC.endSession(); state.user = null; closeMenu(); $('#app').classList.add('hidden'); $('#loginScreen').classList.remove('hidden') }
+function logout() { KC.endSession(); state.user = null; $('#tabbar').classList.add('hidden'); document.body.classList.remove('shell-mobile'); $('#app').classList.add('hidden'); $('#loginScreen').classList.remove('hidden') }
 
-function nav(v) { state.view = v; closeMenu(); render(); window.scrollTo(0, 0) }
+function nav(v) { state.view = v; render(); window.scrollTo(0, 0) }
 
 function render() {
+  document.body.classList.add('shell-mobile');
   const links = myLinks();
-  if (!links.length) {
-    $('#content').innerHTML = '<h2>👋 Olá, ' + KC.esc(state.user.name.split(' ')[0]) + '</h2><div class="card"><p>Sua conta ainda não está vinculada a nenhuma criança. Fale com o cuidador(a).</p></div>';
-    $('#sidebar').innerHTML = '<div class="brand">👶 KidsCare Pais</div><div class="sub">APP DOS PAIS</div><div class="divider"></div><a href="index.html">🧑‍🍼 App do Cuidador</a><a onclick="logout()">🚪 Sair</a>';
-    $('#topbar').innerHTML = '<button id="menuBtn" onclick="toggleMenu()">☰</button><h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1><div class="user">👤 ' + KC.esc(state.user.name.split(' ')[0]) + '<b>Responsável</b></div>';
-    return;
-  }
-  $('#sidebar').innerHTML = '<div class="brand">👶 KidsCare Pais</div><div class="sub">APP DOS PAIS</div>'
-    + NAV.map(n => '<a class="' + (state.view === n[0] ? 'active' : '') + '" onclick="nav(\'' + n[0] + '\')">' + n[1] + '</a>').join('')
-    + '<div class="divider"></div><a href="index.html">🧑‍🍼 App do Cuidador</a><a onclick="logout()">🚪 Sair</a>';
   const cnt = todayNotifs().length;
-  $('#topbar').innerHTML = '<button id="menuBtn" onclick="toggleMenu()">☰</button><h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1>'
+  $('#topbar').innerHTML = '<h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1>'
     + '<div class="top-actions"><button id="bellBtn" onclick="openNotifs()">🔔' + (cnt ? '<span class="cnt">' + cnt + '</span>' : '') + '</button></div>'
     + '<div class="user">👤 ' + KC.esc(state.user.name.split(' ')[0]) + '<b>Responsável</b></div>';
+  const tb = $('#tabbar');
+  tb.classList.remove('hidden');
+  tb.innerHTML = TABS.map(t => '<div class="tab' + (state.view === t[0] ? ' active' : '') + '" onclick="nav(\'' + t[0] + '\')"><span class="ico">' + t[1] + '</span><span>' + t[2] + '</span></div>').join('');
+  if (!links.length) {
+    tb.classList.add('hidden');
+    $('#content').innerHTML = '<h2>👋 Olá, ' + KC.esc(state.user.name.split(' ')[0]) + '</h2><div class="card"><p>Sua conta ainda não está vinculada a nenhuma criança. Fale com o cuidador(a).</p></div>';
+    return;
+  }
   const V = { home: vHome, qr: vQR, diario: vDiario, financeiro: vFinanceiro, chat: vChat, perfil: vPerfil };
   $('#content').innerHTML = V[state.view]();
 }
@@ -93,11 +92,34 @@ function childCard(link) {
 
 function vHome() {
   const links = myLinks();
-  let html = '<h2>🏠 Meus filhos</h2><div class="cards">' + links.map(childCard).join('') + '</div>';
+  const today = new Date().toDateString();
   const openInv = KC.DB.invoices.filter(i => i.status !== 'paid' && links.some(l => l.childId === i.childId));
-  html += '<h2>💰 Faturas em aberto</h2><table><tr><th>Nº</th><th>Criança</th><th>Período</th><th>Total</th><th></th></tr>';
-  html += openInv.map(i => '<tr><td><b>' + KC.esc(i.number) + '</b></td><td>' + KC.esc(i.childrenNames) + '</td><td>' + KC.fmtD2(i.periodStart) + ' a ' + KC.fmtD2(i.periodEnd) + '</td><td><b>' + KC.fmtBRL(i.total) + '</b></td><td><button class="btn sm ok" onclick="payInvoice(\'' + i.id + '\')">💳 Pagar</button></td></tr>').join('') || '<tr><td colspan="5">Nenhuma fatura em aberto 🎉</td></tr>';
-  return html + '</table>';
+  const msgsToday = KC.DB.messages.filter(m => new Date(m.time).toDateString() === today).length;
+  const repToday = KC.DB.reports.find(x => x.date === today);
+  const stats = {
+    qr: links.filter(l => l.pickup).length + ' autorizações de retirada',
+    diario: repToday ? 'registro de hoje disponível' : 'registro de hoje pendente',
+    financeiro: openInv.length + ' faturas abertas · ' + KC.fmtBRL(openInv.reduce((t, i) => t + i.total, 0)),
+    chat: msgsToday + ' mensagens hoje',
+    perfil: KC.esc(state.user.email)
+  };
+  let html = '<h2>👋 Olá, ' + KC.esc(state.user.name.split(' ')[0]) + '</h2>'
+    + '<p style="color:var(--mut);margin-bottom:14px">' + KC.esc(KC.DB.settings.institutionName) + ' · ' + new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p>'
+    + '<div class="menu-grid">'
+    + NAV.filter(n => n[0] !== 'home').map(n => {
+      const parts = n[1].split(' ');
+      return '<div class="menu-card" onclick="nav(\'' + n[0] + '\')"><div class="ico">' + parts[0] + '</div><div class="ttl">' + KC.esc(parts.slice(1).join(' ')) + '</div><div class="sub">' + stats[n[0]] + '</div></div>';
+    }).join('')
+    + '</div>'
+    + '<h2 style="margin-top:20px">🧸 Meus filhos</h2><div class="cards">' + links.map(childCard).join('') + '</div>'
+    + '<h2>💰 Faturas em aberto</h2><table><tr><th>Nº</th><th>Criança</th><th>Período</th><th>Total</th><th></th></tr>'
+    + openInv.map(i => '<tr><td><b>' + KC.esc(i.number) + '</b></td><td>' + KC.esc(i.childrenNames) + '</td><td>' + KC.fmtD2(i.periodStart) + ' a ' + KC.fmtD2(i.periodEnd) + '</td><td><b>' + KC.fmtBRL(i.total) + '</b></td><td><button class="btn sm ok" onclick="payInvoice(\'' + i.id + '\')">💳 Pagar</button></td></tr>').join('') || '<tr><td colspan="5">Nenhuma fatura em aberto 🎉</td></tr>';
+  html += '</table><div class="toolbar" style="margin-top:18px"><div>'
+    + '<a href="index.html"><button class="btn ghost sm">🧑‍🍼 App do Cuidador</button></a>'
+    + '<button class="btn ghost sm" onclick="nav(\'perfil\')">🔑 Alterar senha</button>'
+    + '<button class="btn sm" onclick="logout()">🚪 Sair</button>'
+    + '</div></div>';
+  return html;
 }
 
 function vQR() {
