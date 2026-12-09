@@ -32,10 +32,7 @@ function doLogin() {
     render();
   });
 }
-function fillLogin(e) { $('#loginEmail').value = e; $('#loginPass').value = '123456' }
 
-const fillCuidador = () => fillLogin('cuidador@kidscare.com');
-const fillCuidador2 = () => fillLogin('cuidador2@kidscare.com');
 function logout() { KC.endSession(); state.user = null; $('#tabbar').classList.add('hidden'); document.body.classList.remove('shell-mobile'); $('#app').classList.add('hidden'); $('#loginScreen').classList.remove('hidden') }
 
 function nav(v) { state.view = v; render(); window.scrollTo(0, 0) }

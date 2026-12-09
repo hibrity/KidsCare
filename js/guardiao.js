@@ -30,7 +30,6 @@ function doLogin() {
     render();
   });
 }
-function fillLogin(e) { $('#loginEmail').value = e; $('#loginPass').value = '123456' }
 function logout() { KC.endSession(); state.user = null; closeMenu(); $('#app').classList.add('hidden'); $('#loginScreen').classList.remove('hidden') }
 
 function nav(v) { state.view = v; closeMenu(); render(); window.scrollTo(0, 0) }

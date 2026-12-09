@@ -11,10 +11,6 @@ h1{font-size:22px}h2{font-size:17px;margin-bottom:12px}h3{font-size:15px}
 .login-box{background:#fff;border-radius:20px;padding:36px;width:380px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .login-box .logo{font-size:34px;text-align:center}.login-box h1{text-align:center;margin:6px 0 2px}
 .login-box p{text-align:center;color:var(--mut);font-size:13px;margin-bottom:18px}
-.demo-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.demo-btns button{flex:1;min-width:120px;background:#f0f1ff;color:var(--pri);font-size:12px}
-.login-alt{margin-top:12px;font-size:11px;text-align:center}
-.login-alt a{color:var(--pri)}
 #app{display:flex;min-height:100vh}
 #sidebar{width:235px;background:var(--dark);color:#cfcbea;padding:18px 12px;position:sticky;top:0;height:100vh;flex-shrink:0}
 #sidebar .brand{color:#fff;font-weight:800;font-size:18px;margin:4px 10px}
@@ -117,7 +113,7 @@ button{width:100%;padding:13px}.btn.sm{width:auto;padding:8px 12px}#menuBtn{widt
 .modal-foot button{flex:1}.cards{grid-template-columns:1fr 1fr;gap:8px}
 .card{padding:12px}.card .num{font-size:18px}
 th,td{padding:9px 10px;font-size:12px}
-.login-box{padding:24px 18px}.demo-btns button{min-width:100%;font-size:13px;padding:12px}
+.login-box{padding:24px 18px}
 .msg{max-width:88%}.chat-input{padding:8px}.chat-input button{width:auto;padding:10px 16px}
 .toolbar>div{flex-direction:column;align-items:stretch}.toolbar select{width:100%}
 .modal-box{padding:16px}#content{padding:12px}
