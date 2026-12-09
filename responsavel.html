@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6c5ce7">
+<title>KidsCare — App dos Pais</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="loginScreen" class="login-screen hidden">
+  <div class="login-box">
+    <div class="logo">👶</div>
+    <h1>KidsCare</h1>
+    <p>App dos Pais — acompanhe seus filhos em tempo real</p>
+    <label>E-mail</label><input id="loginEmail" value="responsavel@email.com">
+    <label>Senha</label><input id="loginPass" type="password" value="123456">
+    <button class="btn" style="width:100%" onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div id="mainWrap"><header id="topbar"></header><main id="content"></main></div>
+</div>
+
+<div class="modal" id="modal"><div class="modal-box">
+  <div class="modal-head"><h3 id="modalTitle"></h3><button class="x" onclick="closeModal()">×</button></div>
+  <div id="modalBody"></div><div class="modal-foot" id="modalFoot"></div>
+</div></div>
+<div id="toasts"></div><div id="printArea"></div>
+<nav id="tabbar" class="hidden"></nav>
+
+<script src="vendor/qrcode.js"></script>
+<script src="js/db.js"></script>
+<script src="js/guardiao.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
