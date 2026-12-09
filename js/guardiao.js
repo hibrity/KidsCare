@@ -9,6 +9,7 @@ function closeMenu() { $('#sidebar').classList.remove('open'); $('#overlay').cla
 function printHTML(html) { $('#printArea').innerHTML = html; window.print() }
 
 const NAV = [['home', '🏠 Início'], ['qr', '📷 Meu QR'], ['diario', '📝 Diário'], ['financeiro', '💰 Financeiro'], ['chat', '💬 Chat'], ['perfil', '⚙️ Perfil']];
+const BRAND = { logo: '👶', sub: 'APP DOS PAIS' };
 
 function myLinks() { return KC.childrenOfUser(state.user.id) }
 
@@ -37,14 +38,14 @@ function nav(v) { state.view = v; closeMenu(); render(); window.scrollTo(0, 0) }
 function render() {
   const links = myLinks();
   if (!links.length) {
-    $('#content').innerHTML = '<h2>👋 Olá, ' + KC.esc(state.user.name.split(' ')[0]) + '</h2><div class="card"><p>Sua conta ainda não está vinculada a nenhuma criança. Fale com a instituição.</p></div>';
-    $('#sidebar').innerHTML = '<div class="brand">👨‍👩‍👧 KidsCare</div><div class="sub">PORTAL DO RESPONSÁVEL</div><div class="divider"></div><a href="index.html">🏫 Portal do Cuidador</a><a onclick="logout()">🚪 Sair</a>';
+    $('#content').innerHTML = '<h2>👋 Olá, ' + KC.esc(state.user.name.split(' ')[0]) + '</h2><div class="card"><p>Sua conta ainda não está vinculada a nenhuma criança. Fale com o cuidador(a).</p></div>';
+    $('#sidebar').innerHTML = '<div class="brand">👶 KidsCare Pais</div><div class="sub">APP DOS PAIS</div><div class="divider"></div><a href="index.html">🧑‍🍼 App do Cuidador</a><a onclick="logout()">🚪 Sair</a>';
     $('#topbar').innerHTML = '<button id="menuBtn" onclick="toggleMenu()">☰</button><h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1><div class="user">👤 ' + KC.esc(state.user.name.split(' ')[0]) + '<b>Responsável</b></div>';
     return;
   }
-  $('#sidebar').innerHTML = '<div class="brand">👨‍👩‍👧 KidsCare</div><div class="sub">PORTAL DO RESPONSÁVEL</div>'
+  $('#sidebar').innerHTML = '<div class="brand">👶 KidsCare Pais</div><div class="sub">APP DOS PAIS</div>'
     + NAV.map(n => '<a class="' + (state.view === n[0] ? 'active' : '') + '" onclick="nav(\'' + n[0] + '\')">' + n[1] + '</a>').join('')
-    + '<div class="divider"></div><a href="index.html">🏫 Portal do Cuidador</a><a onclick="logout()">🚪 Sair</a>';
+    + '<div class="divider"></div><a href="index.html">🧑‍🍼 App do Cuidador</a><a onclick="logout()">🚪 Sair</a>';
   const cnt = todayNotifs().length;
   $('#topbar').innerHTML = '<button id="menuBtn" onclick="toggleMenu()">☰</button><h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1>'
     + '<div class="top-actions"><button id="bellBtn" onclick="openNotifs()">🔔' + (cnt ? '<span class="cnt">' + cnt + '</span>' : '') + '</button></div>'

@@ -1,20 +1,22 @@
 # KidsCare
 
-App web (PWA) de gestão de creche em tempo real, com dois portais que se sincronizam entre abas abertas no mesmo navegador:
+App web (PWA) de gestão de cuidado infantil, dividido em **dois apps independentes** que se sincronizam entre abas abertas no mesmo navegador:
 
-- **Portal do Cuidador / Instituição** (`index.html`) — dashboard, frequência (manual e QR via câmera), cadastro de crianças, responsáveis e educadores, financeiro (faturas, multas e recibos imprimíveis), chat, diário de bordo e configurações de cobrança.
-- **Portal do Responsável** (`responsavel.html`) — status dos filhos em tempo real, QR de chegada/retirada para apresentar na portaria, diário do dia com histórico, chat com a escola, faturas com pagamento simulado e recibos.
+- **👶 App do Cuidador(a)** (`index.html`) — para cuidadores(as) independentes, sem vínculo com escola: registro de entrada e saída das crianças (manual e QR via câmera), cadastro de crianças e responsáveis, cobrança (faturas, multas e recibos imprimíveis), chat, diário de bordo e configurações.
+- **👶 App dos Pais** (`responsavel.html`) — status dos filhos em tempo real, QR de chegada/retirada para apresentar ao cuidador, diário com histórico, chat com o cuidador(a), faturas com pagamento simulado e recibos.
 
 ## Contas de demonstração
 
-Senha inicial de todas: `123456` (pode ser alterada dentro de cada portal).
+Senha inicial de todas: `123456` (pode ser alterada dentro de cada app).
 
-| Portal | E-mail | Papel |
+| App | E-mail | Papel |
 |---|---|---|
-| Cuidador | `admin@escola.com` | Instituição (admin) |
-| Cuidador | `educador@escola.com` | Educador |
-| Responsável | `responsavel@email.com` | Responsável (2 filhos) |
-| Responsável | `joao@email.com` | Responsável (1 filho) |
+| Cuidador(a) | `cuidador@kidscare.com` | Cuidador(a) |
+| Cuidador(a) | `cuidador2@kidscare.com` | Cuidador(a) |
+| Pais | `responsavel@email.com` | Responsável (2 filhos) |
+| Pais | `joao@email.com` | Responsável (1 filho) |
+
+> Os dados ficam na chave `kidscare_db_v3` do `localStorage` — versões antigas do banco são ignoradas automaticamente.
 
 ## Como rodar
 
@@ -23,7 +25,8 @@ Senha inicial de todas: `123456` (pode ser alterada dentro de cada portal).
 ```bash
 # qualquer servidor estático serve, por exemplo:
 python3 -m http.server 8080
-# abra http://localhost:8080
+# App do Cuidador: http://localhost:8080
+# App dos Pais:    http://localhost:8080/responsavel.html
 ```
 
 Ou publique direto no GitHub Pages. O app é instalável (PWA) e funciona offline após a primeira visita, via service worker.
@@ -32,21 +35,21 @@ Ou publique direto no GitHub Pages. O app é instalável (PWA) e funciona offlin
 
 ## Como funciona o QR
 
-1. O responsável abre **📷 Meu QR** no portal dele — o código é gerado no navegador e vale por 12 horas.
-2. O cuidador abre **📷 Escanear QR** no portal da instituição — a câmera lê o código (jsQR) e registra a entrada/saída; também é possível digitar o código manualmente.
+1. O responsável abre **📷 Meu QR** no app dos pais — o código é gerado no navegador e vale por 12 horas.
+2. O cuidador abre **📷 Escanear QR** no app dele(a) — a câmera lê o código (jsQR) e registra a entrada/saída; também é possível digitar o código manualmente.
 
 ## Estrutura
 
 ```
-index.html          Portal do cuidador/instituição
-responsavel.html    Portal do responsável
+index.html          App do Cuidador(a)
+responsavel.html    App dos Pais
 manifest.json       Manifest PWA
 sw.js               Service worker (cache offline)
 css/style.css       Estilos compartilhados
 js/db.js            Camada de dados compartilhada: persistência (localStorage), autenticação
                     com hash SHA-256 + salt, regras de cobrança, QR, faturamento, notificações
-js/portal.js        Interface do portal do cuidador
-js/guardiao.js      Interface do portal do responsável
+js/portal.js        Interface do app do cuidador(a)
+js/guardiao.js      Interface do app dos pais
 vendor/jsQR.js      Leitura de QR via câmera (MIT)
 vendor/qrcode.js    Geração de QR (MIT)
 icons/              Ícones do PWA

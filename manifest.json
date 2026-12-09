@@ -1,7 +1,7 @@
 {
-  "name": "KidsCare — Creche em tempo real",
+  "name": "KidsCare — Cuidador e Pais",
   "short_name": "KidsCare",
-  "description": "Portal da instituição e dos responsáveis: frequência, QR de chegada, diário, chat e financeiro",
+  "description": "App do cuidador (ponto, frequência, cobrança, chat) e app dos pais (acompanhamento em tempo real)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

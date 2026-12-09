@@ -1,6 +1,6 @@
 const KC = (() => {
-  const KEY = 'kidscare_db_v2';
-  const SESSION_KEY = 'kidscare_session_v2';
+  const KEY = 'kidscare_db_v3';
+  const SESSION_KEY = 'kidscare_session_v3';
   const QR_TTL = 12 * 3600 * 1000;
   let DB = null;
 
@@ -36,8 +36,8 @@ const KC = (() => {
     const now = new Date(), d = n => new Date(now.getTime() - n * 864e5).toISOString();
     return {
       users: [
-        { id: 'u1', name: 'Ana Souza (Direção)', email: 'admin@escola.com', role: 'admin' },
-        { id: 'u2', name: 'Carlos Lima', email: 'educador@escola.com', role: 'educator' },
+        { id: 'u1', name: 'Ana Souza', email: 'cuidador@kidscare.com', role: 'cuidador' },
+        { id: 'u2', name: 'Carlos Lima', email: 'cuidador2@kidscare.com', role: 'cuidador' },
         { id: 'u3', name: 'Mariana Alves', email: 'responsavel@email.com', role: 'guardian' },
         { id: 'u4', name: 'João Pereira', email: 'joao@email.com', role: 'guardian' }
       ],
@@ -51,7 +51,6 @@ const KC = (() => {
         { id: 'g2', userId: 'u3', childId: 'c2', name: 'Mariana Alves', email: 'responsavel@email.com', phone: '(11) 98888-0001', financial: true, pickup: true, chat: true },
         { id: 'g3', userId: 'u4', childId: 'c3', name: 'João Pereira', email: 'joao@email.com', phone: '(11) 97777-0002', financial: true, pickup: true, chat: true }
       ],
-      educators: [{ id: 'e1', userId: 'u2', name: 'Carlos Lima', email: 'educador@escola.com', roleFuncao: 'Educador Infantil' }],
       sessions: [
         { id: 's1', childId: 'c1', checkIn: d(6), checkOut: d(6), invoiced: true, source: 'qr' },
         { id: 's2', childId: 'c1', checkIn: d(5), checkOut: d(5), invoiced: true, source: 'manual' },
@@ -60,13 +59,13 @@ const KC = (() => {
       ],
       invoices: [],
       messages: [
-        { id: 'm1', childId: 'c1', fromRole: 'educator', fromName: 'Carlos Lima', text: 'Sofia almoçou muito bem hoje! 😊', time: d(1) },
+        { id: 'm1', childId: 'c1', fromRole: 'cuidador', fromName: 'Carlos Lima', text: 'Sofia almoçou muito bem hoje! 😊', time: d(1) },
         { id: 'm2', childId: 'c1', fromRole: 'guardian', fromName: 'Mariana Alves', text: 'Que ótimo, obrigada por avisar!', time: d(1) }
       ],
       reports: [{ childId: 'c1', date: new Date().toDateString(), meals: true, nap: true, bathroom: true, mood: '😊 Feliz', notes: 'Brincou no parque.' }],
       notifs: [],
       settings: {
-        institutionName: 'Creche Estrela Guia', hourlyRate: 25, graceMinutes: 10, minimumMinutes: 30,
+        institutionName: 'Cuidado Infantil Ana', hourlyRate: 25, graceMinutes: 10, minimumMinutes: 30,
         rounding: 'CEIL_15', nightMultiplier: 1.2, weekendMultiplier: 1.5, lateFee: 2, closingHour: 19, invoiceDay: 1,
         invoiceSeq: 1, receiptSeq: 5000
       }

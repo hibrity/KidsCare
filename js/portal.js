@@ -6,15 +6,13 @@ function openModal(title, body, foot) { $('#modalTitle').textContent = title; $(
 function closeModal() { $('#modal').classList.remove('show'); stopCamera() }
 function printHTML(html) { $('#printArea').innerHTML = html; window.print() }
 
-const NAV = {
-  admin: [['menu', '🏠 Início'], ['dashboard', '📊 Dashboard'], ['attendance', '⏰ Frequência'], ['children', '🧒 Crianças'], ['guardians', '👨‍👩‍👧 Responsáveis'], ['educators', '👩‍🏫 Educadores'], ['finance', '💰 Financeiro'], ['chat', '💬 Chat'], ['settings', '⚙️ Configurações']],
-  educator: [['menu', '🏠 Início'], ['edu_day', '⏰ Meu Dia / QR'], ['edu_report', '📝 Diário de Bordo'], ['attendance', '📋 Frequência'], ['chat', '💬 Chat']]
-};
+const NAV = [
+  ['menu', '🏠 Início'], ['edu_day', '⏰ Meu Dia / QR'], ['attendance', '📋 Frequência'], ['children', '🧒 Crianças'], ['guardians', '👨‍👩‍👧 Responsáveis'], ['finance', '💰 Financeiro'], ['chat', '💬 Chat'], ['edu_report', '📝 Diário de Bordo'], ['settings', '⚙️ Configurações']
+];
 
-const TABS = {
-  admin: [['menu', '🏠', 'Início'], ['dashboard', '📊', 'Painel'], ['attendance', '⏰', 'Frequência'], ['chat', '💬', 'Chat'], ['finance', '💰', 'Financeiro']],
-  educator: [['menu', '🏠', 'Início'], ['edu_day', '⏰', 'Meu Dia'], ['edu_report', '📝', 'Diário'], ['attendance', '📋', 'Frequência'], ['chat', '💬', 'Chat']]
-};
+const TABS = [
+  ['menu', '🏠', 'Início'], ['edu_day', '⏰', 'Meu Dia'], ['attendance', '📋', 'Frequência'], ['chat', '💬', 'Chat'], ['finance', '💰', 'Financeiro']
+];
 
 function todayNotifs() {
   const today = new Date().toDateString();
@@ -23,9 +21,9 @@ function todayNotifs() {
 
 function doLogin() {
   const email = $('#loginEmail').value, pass = $('#loginPass').value;
-  KC.login(email, pass, ['admin', 'educator']).then(res => {
+  KC.login(email, pass, ['cuidador']).then(res => {
     if (!res) return toast('E-mail ou senha inválidos', 1);
-    if (res.roleBlocked) return toast('Este portal é para instituição/educadores. Use o Portal do Responsável.', 1);
+    if (res.roleBlocked) return toast('Este app é para cuidadores. Use o App dos Pais.', 1);
     state.user = res;
     KC.startSession(res);
     state.view = 'menu';
@@ -35,21 +33,23 @@ function doLogin() {
   });
 }
 function fillLogin(e) { $('#loginEmail').value = e; $('#loginPass').value = '123456' }
+
+const fillCuidador = () => fillLogin('cuidador@kidscare.com');
+const fillCuidador2 = () => fillLogin('cuidador2@kidscare.com');
 function logout() { KC.endSession(); state.user = null; $('#tabbar').classList.add('hidden'); document.body.classList.remove('shell-mobile'); $('#app').classList.add('hidden'); $('#loginScreen').classList.remove('hidden') }
 
 function nav(v) { state.view = v; render(); window.scrollTo(0, 0) }
 
 function render() {
-  const role = state.user.role;
   document.body.classList.add('shell-mobile');
   const cnt = todayNotifs().length;
   $('#topbar').innerHTML = '<h1>' + KC.esc(KC.DB.settings.institutionName) + '</h1>'
     + '<div class="top-actions"><button id="bellBtn" onclick="openNotifs()">🔔' + (cnt ? '<span class="cnt">' + cnt + '</span>' : '') + '</button></div>'
-    + '<div class="user">👤 ' + KC.esc(state.user.name.split(' ')[0]) + '<b>' + (role === 'admin' ? 'Instituição' : 'Educador') + '</b></div>';
+    + '<div class="user">👤 ' + KC.esc(state.user.name.split(' ')[0]) + '<b>Cuidador(a)</b></div>';
   const tb = $('#tabbar');
   tb.classList.remove('hidden');
-  tb.innerHTML = TABS[role].map(t => '<div class="tab' + (state.view === t[0] ? ' active' : '') + '" onclick="nav(\'' + t[0] + '\')"><span class="ico">' + t[1] + '</span><span>' + t[2] + '</span></div>').join('');
-  const V = { menu: vMenu, dashboard: vDashboard, attendance: vAttendance, children: vChildren, guardians: vGuardians, educators: vEducators, finance: vFinance, chat: vChat, settings: vSettings, edu_day: vEduDay, edu_report: vReport };
+  tb.innerHTML = TABS.map(t => '<div class="tab' + (state.view === t[0] ? ' active' : '') + '" onclick="nav(\'' + t[0] + '\')"><span class="ico">' + t[1] + '</span><span>' + t[2] + '</span></div>').join('');
+  const V = { menu: vMenu, dashboard: vDashboard, attendance: vAttendance, children: vChildren, guardians: vGuardians, finance: vFinance, chat: vChat, settings: vSettings, edu_day: vEduDay, edu_report: vReport };
   $('#content').innerHTML = V[state.view]();
 }
 
@@ -80,7 +80,6 @@ function presentRows() {
 }
 
 function vMenu() {
-  const role = state.user.role;
   const today = new Date().toDateString();
   const present = KC.DB.sessions.filter(s => !s.checkOut).length;
   const todays = KC.DB.sessions.filter(s => new Date(s.checkIn).toDateString() === today);
@@ -91,7 +90,6 @@ function vMenu() {
     attendance: todays.length + ' registros hoje',
     children: KC.DB.children.length + ' cadastradas',
     guardians: KC.DB.guardians.length + ' vínculos ativos',
-    educators: KC.DB.educators.length + ' na equipe',
     finance: openInv.length + ' faturas abertas · ' + KC.fmtBRL(openInv.reduce((t, i) => t + i.total, 0)),
     chat: msgsToday + ' mensagens hoje',
     settings: KC.fmtBRL(KC.DB.settings.hourlyRate) + '/hora · tolerância ' + KC.DB.settings.graceMinutes + 'min',
@@ -99,11 +97,10 @@ function vMenu() {
     edu_report: 'registro de hoje pendente'
   };
   const repToday = KC.DB.reports.find(x => x.date === today);
-  if (role === 'educator') stats.edu_report = repToday ? 'diário de hoje salvo' : 'diário de hoje pendente';
   return '<h2>👋 Olá, ' + KC.esc(state.user.name.split(' ')[0]) + '</h2>'
     + '<p style="color:var(--mut);margin-bottom:14px">' + KC.esc(KC.DB.settings.institutionName) + ' · ' + new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p>'
     + '<div class="menu-grid">'
-    + NAV[role].filter(n => n[0] !== 'menu').map(n => {
+    + NAV.filter(n => n[0] !== 'menu').map(n => {
       const parts = n[1].split(' ');
       return '<div class="menu-card" onclick="nav(\'' + n[0] + '\')"><div class="ico">' + parts[0] + '</div><div class="ttl">' + KC.esc(parts.slice(1).join(' ')) + '</div><div class="sub">' + KC.esc(stats[n[0]] || '') + '</div></div>';
     }).join('')
@@ -134,9 +131,9 @@ function vAttendance() {
   const rows = [...KC.DB.sessions].reverse().map(s => {
     const c = KC.calcSession(s);
     return '<tr><td>' + KC.esc(KC.childName(s.childId)) + '</td><td>' + KC.fmtDT(s.checkIn) + '</td><td>' + (s.checkOut ? KC.fmtDT(s.checkOut) : '<span class="badge b-ok">PRESENTE</span>') + '</td><td>' + (s.source === 'qr' ? '📷 QR' : '✍️ Manual') + '</td><td>' + (s.checkOut ? KC.fmtBRL(c.amount) : '—') + '</td>'
-      + (state.user.role === 'admin' ? '<td><button class="btn sm bad" onclick="delSession(\'' + s.id + '\')">🗑</button></td>' : '') + '</tr>';
+      + '<td><button class="btn sm bad" onclick="delSession(\'' + s.id + '\')">🗑</button></td>' + '</tr>';
   }).join('') || '<tr><td colspan="6">Nenhum registro.</td></tr>';
-  return '<h2>⏰ Frequência — histórico completo</h2><table><tr><th>Criança</th><th>Entrada</th><th>Saída</th><th>Origem</th><th>Valor</th>' + (state.user.role === 'admin' ? '<th></th>' : '') + '</tr>' + rows + '</table>';
+  return '<h2>⏰ Frequência — histórico completo</h2><table><tr><th>Criança</th><th>Entrada</th><th>Saída</th><th>Origem</th><th>Valor</th>' + '<th></th>' + '</tr>' + rows + '</table>';
 }
 function delSession(id) {
   const s = KC.DB.sessions.find(x => x.id === id);
@@ -215,43 +212,6 @@ function delGuardian(id) {
   KC.save(); render();
 }
 
-function vEducators() {
-  let html = '<div class="toolbar"><h2>👩‍🏫 Educadores / Cuidadores</h2><div><button class="btn" onclick="openEducatorModal()">+ Novo educador</button></div></div><table><tr><th>Nome</th><th>E-mail</th><th>Função</th><th>Ações</th></tr>';
-  html += KC.DB.educators.map(e => '<tr><td><b>' + KC.esc(e.name) + '</b></td><td>' + KC.esc(e.email) + '</td><td>' + KC.esc(e.roleFuncao) + '</td><td><button class="btn sm ghost" onclick="openEducatorModal(\'' + e.id + '\')">✏️</button> <button class="btn sm bad" onclick="delEducator(\'' + e.id + '\')">🗑</button></td></tr>').join('');
-  return html + '</table>';
-}
-function openEducatorModal(id) {
-  const e = id ? KC.DB.educators.find(x => x.id === id) : { name: '', email: '', roleFuncao: 'Educador Infantil' };
-  state.edit = id || null;
-  openModal(id ? 'Editar educador' : 'Novo educador',
-    '<label>Nome</label><input id="eName" value="' + KC.esc(e.name) + '"><label>E-mail (login)</label><input id="eEmail" value="' + KC.esc(e.email) + '"><label>Função</label><input id="eFunc" value="' + KC.esc(e.roleFuncao) + '">',
-    '<button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveEducator()">Salvar</button>');
-}
-function saveEducator() {
-  const data = { name: $('#eName').value.trim(), email: $('#eEmail').value.trim().toLowerCase(), roleFuncao: $('#eFunc').value.trim() };
-  if (!data.name || !data.email.includes('@')) return toast('Informe nome e e-mail válidos', 1);
-  if (state.edit) {
-    const e = KC.DB.educators.find(x => x.id === state.edit);
-    Object.assign(e, data);
-    const u = KC.DB.users.find(x => x.id === e.userId);
-    if (u) { u.name = data.name; u.email = data.email }
-  } else {
-    if (KC.DB.users.some(u => u.email.toLowerCase() === data.email)) return toast('Já existe um usuário com este e-mail', 1);
-    const id = KC.uid('U');
-    KC.DB.users.push({ id, name: data.name, email: data.email, role: 'educator', salt: null, passHash: null });
-    KC.DB.educators.push(Object.assign({ id: KC.uid('E'), userId: id }, data));
-    toast('Educador criado. Senha inicial: 123456 (ele pode alterar no portal).');
-  }
-  KC.save(); closeModal(); render();
-}
-function delEducator(id) {
-  const e = KC.DB.educators.find(x => x.id === id);
-  if (!e || !confirm('Excluir ' + e.name + '? A conta de acesso também será removida.')) return;
-  KC.DB.users = KC.DB.users.filter(u => u.id !== e.userId);
-  KC.DB.educators = KC.DB.educators.filter(x => x.id !== id);
-  KC.save(); render();
-}
-
 function vFinance() {
   const S = KC.DB.settings;
   let html = '<div class="cards">'
@@ -290,7 +250,7 @@ function vChat() {
   if (!rooms.length) return '<h2>💬 Chat</h2><div class="empty">Nenhuma criança cadastrada.</div>';
   if (!state.chatChild || !rooms.includes(state.chatChild)) state.chatChild = rooms[0];
   const msgs = KC.DB.messages.filter(m => m.childId === state.chatChild);
-  return '<div class="toolbar"><h2>💬 Chat — Educadores ↔ Responsáveis</h2></div><div class="chat-wrap"><div class="chat-side">'
+  return '<div class="toolbar"><h2>💬 Chat — Cuidador ↔ Responsáveis</h2></div><div class="chat-wrap"><div class="chat-side">'
     + rooms.map(cid => '<div class="' + (cid === state.chatChild ? 'active' : '') + '" onclick="state.chatChild=\'' + cid + '\';render()">🧒 ' + KC.esc(KC.childName(cid)) + '</div>').join('')
     + '</div><div class="chat-main"><div class="chat-msgs" id="msgs">'
     + (msgs.map(m => { const me = (m.fromRole === state.user.role); return '<div class="msg ' + (me ? 'me' : 'other') + '">' + KC.esc(m.text) + '<small>' + KC.esc(m.fromName) + ' · ' + KC.fmtDT(m.time) + '</small></div>' }).join('') || '<p class="empty">Sem mensagens ainda.</p>')
@@ -309,7 +269,7 @@ function sendChat() {
 function vSettings() {
   const S = KC.DB.settings;
   const opt = (v, l) => '<option value="' + v + '" ' + (S.rounding === v ? 'selected' : '') + '>' + l + '</option>';
-  return '<h2>⚙️ Configurações do Sistema</h2><div class="card" style="max-width:640px"><label>Nome da instituição</label><input id="sName" value="' + KC.esc(S.institutionName) + '">'
+  return '<h2>⚙️ Configurações do Sistema</h2><div class="card" style="max-width:640px"><label>Nome do seu serviço</label><input id="sName" value="' + KC.esc(S.institutionName) + '">'
     + '<div class="grid2"><div><label>Valor/hora (R$)</label><input type="number" step="0.5" id="sRate" value="' + S.hourlyRate + '"></div><div><label>Tolerância (min)</label><input type="number" id="sGrace" value="' + S.graceMinutes + '"></div></div>'
     + '<div class="grid2"><div><label>Mínimo cobrável (min)</label><input type="number" id="sMin" value="' + S.minimumMinutes + '"></div><div><label>Arredondamento</label><select id="sRound">' + opt('EXACT', 'Exato') + opt('CEIL_15', 'Arredondar p/ 15 min') + opt('CEIL_30', 'Arredondar p/ 30 min') + opt('CEIL_60', 'Hora cheia') + '</select></div></div>'
     + '<div class="grid2"><div><label>Mult. fim de semana</label><input type="number" step="0.1" id="sWeek" value="' + S.weekendMultiplier + '"></div><div><label>Mult. noturno (18h–7h)</label><input type="number" step="0.1" id="sNight" value="' + S.nightMultiplier + '"></div></div>'
@@ -403,7 +363,7 @@ KC.onSync(() => { if (state.user) render() });
 (async () => {
   await KC.load();
   const u = KC.currentUser();
-  if (u && (u.role === 'admin' || u.role === 'educator')) {
+  if (u && u.role === 'cuidador') {
     state.user = u;
     state.view = 'menu';
     $('#app').classList.remove('hidden');
