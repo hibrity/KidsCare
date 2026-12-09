@@ -72,7 +72,7 @@ function savePass() {
 function presentRows() {
   return KC.DB.sessions.filter(s => !s.checkOut).map(s => {
     const c = KC.calcSession(s);
-    return '<tr><td><b>' + KC.esc(KC.childName(s.childId)) + '</b></td><td>' + KC.fmtDT(s.checkIn) + '</td><td>' + KC.fmtDur(c.raw) + '</td><td>' + KC.fmtBRL(c.amount) + '</td><td><button class="btn sm ok" onclick="doToggle(\'' + s.childId + '\')">Saída</button></td></tr>';
+    return '<tr><td><b>' + KC.esc(KC.childName(s.childId)) + '</b></td><td>' + KC.fmtDT(s.checkIn) + '</td><td>' + KC.fmtDur(c.raw) + '</td><td>' + KC.fmtBRL(c.amount) + '</td><td><button class="btn sm ok" onclick="doToggle(\'' + s.childId + '\',\'out\')">Saída</button></td></tr>';
   }).join('') || '<tr><td colspan="5">Ninguém presente.</td></tr>';
 }
 
@@ -139,7 +139,12 @@ function delSession(id) {
   KC.save(); toast('Registro excluído'); render();
 }
 
-function doToggle(cid) { const r = KC.toggleAttendance(cid, 'manual'); toast(r.action === 'in' ? 'Entrada registrada ✅' : 'Saída registrada ✅'); render() }
+function doToggle(cid, action) {
+  const r = KC.markAttendance(cid, action || (KC.openSession(cid) ? 'out' : 'in'), 'manual', 'cuidador');
+  if (!r.ok) return toast(r.msg, 1);
+  toast(r.action === 'in' ? '🏫 Entrada registrada ✅' : '🚪 Saída registrada ✅');
+  render();
+}
 
 function vChildren() {
   let html = '<div class="toolbar"><h2>🧒 Crianças</h2><div><button class="btn" onclick="openChildModal()">+ Nova criança</button></div></div><table><tr><th>Nome</th><th>Turma</th><th>Nascimento</th><th>Alergias</th><th>Status</th><th>Ações</th></tr>';
@@ -284,13 +289,18 @@ function saveSettings() {
 }
 
 function vEduDay() {
+  const firstOpen = KC.openSession(KC.DB.children[0] ? KC.DB.children[0].id : null);
   let html = '<h2>⏰ Registro de Entrada e Saída</h2><div class="cards">'
-    + '<div class="card"><label style="display:block">Criança</label><select id="eChild">' + KC.DB.children.map(c => '<option value="' + c.id + '">' + KC.esc(c.name) + (KC.openSession(c.id) ? ' · PRESENTE' : '') + '</option>').join('') + '</select><button class="btn" onclick="doToggle($(\'#eChild\').value)">⏱ Registrar Entrada / Saída</button></div>'
+    + '<div class="card"><label style="display:block">Criança</label><select id="eChild" onchange="updateEduBtn()">' + KC.DB.children.map(c => '<option value="' + c.id + '">' + KC.esc(c.name) + (KC.openSession(c.id) ? ' · PRESENTE' : '') + '</option>').join('') + '</select><button class="btn" id="eBtn" onclick="doToggle($(\'#eChild\').value)">' + (firstOpen ? '🚪 Registrar Saída' : '⏱ Registrar Entrada') + '</button></div>'
     + '<div class="card"><label style="display:block">📷 Leitor de QR Code</label><p style="font-size:12px;color:var(--mut);margin-bottom:8px">Aponte a câmera para o QR exibido no portal do responsável.</p><button class="btn ok" onclick="openScanner()">📷 Escanear QR</button></div></div>';
   html += '<h2>Presentes agora</h2><table><tr><th>Criança</th><th>Entrada</th><th>Tempo</th><th>Valor</th><th></th></tr>' + presentRows() + '</table>';
   return html;
 }
 
+function updateEduBtn() {
+  const btn = document.getElementById('eBtn');
+  if (btn) btn.textContent = KC.openSession(document.getElementById('eChild').value) ? '🚪 Registrar Saída' : '⏱ Registrar Entrada';
+}
 function openScanner() {
   openModal('📷 Escanear QR Code',
     '<div id="scannerBox"><video id="qrVideo" autoplay playsinline muted></video></div>'
@@ -325,7 +335,8 @@ function handleQRToken(token) {
   stopCamera();
   closeModal();
   if (!child) return toast('QR inválido ou expirado — peça um novo código ao responsável', 1);
-  const r = KC.toggleAttendance(child.id, 'qr');
+  const r = KC.toggleAttendance(child.id, 'qr', 'cuidador');
+  if (!r.ok) return toast(r.msg, 1);
   toast((r.action === 'in' ? '🏫 Entrada' : '🚪 Saída') + ' registrada via QR: ' + child.name);
   render();
 }

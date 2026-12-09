@@ -60,13 +60,29 @@ function openNotifs() {
     '<button class="btn ghost" onclick="closeModal()">Fechar</button>');
 }
 
+function doGuardianMark(cid, action) {
+  const r = KC.markAttendance(cid, action, 'manual', 'guardian');
+  if (!r.ok) return toast(r.msg, 1);
+  toast(action === 'in' ? '🏫 Chegada registrada ✅' : '🚪 Saída registrada ✅');
+  render();
+}
+
 function childCard(link) {
   const c = link.child;
   const open = KC.openSession(c.id);
+  const today = new Date().toDateString();
+  const todays = KC.DB.sessions.filter(s => s.childId === c.id && new Date(s.checkIn).toDateString() === today);
+  const done = todays.find(s => s.checkOut);
   let html = '<div class="card"><div class="lbl">' + KC.esc(c.name) + ' · ' + KC.esc(c.group) + '</div>';
-  html += open
-    ? '<div class="num" style="color:var(--ok)">PRESENTE</div><small style="color:var(--mut)">Entrada: ' + KC.fmtDT(open.checkIn) + ' · ' + KC.fmtDur(KC.calcSession(open).raw) + '</small>'
-    : '<div class="num" style="color:var(--mut);font-size:18px">AUSENTE</div>';
+  if (open) {
+    html += '<div class="num" style="color:var(--ok)">PRESENTE</div><small style="color:var(--mut)">Entrada: ' + KC.fmtDT(open.checkIn) + ' · ' + KC.fmtDur(KC.calcSession(open).raw) + '</small>';
+    html += '<button class="btn sm" style="margin-top:10px" onclick="doGuardianMark(\'' + c.id + '\',\'out\')">🚪 Marcar saída</button>';
+  } else if (done) {
+    html += '<div class="num" style="color:var(--mut);font-size:18px">EM CASA</div><small style="color:var(--mut)">Hoje: entrada ' + KC.fmtDT(done.checkIn) + ' · saída ' + KC.fmtDT(done.checkOut) + '</small>';
+  } else {
+    html += '<div class="num" style="color:var(--mut);font-size:18px">AUSENTE</div>';
+    html += '<button class="btn sm ok" style="margin-top:10px" onclick="doGuardianMark(\'' + c.id + '\',\'in\')">🏫 Marcar chegada</button>';
+  }
   if (c.allergies) html += '<p style="margin-top:8px;font-size:12px;color:var(--bad)">⚠️ Alergia: ' + KC.esc(c.allergies) + '</p>';
   const rep = KC.DB.reports.find(x => x.childId === c.id && x.date === new Date().toDateString());
   if (rep) html += '<p style="margin-top:8px;font-size:13px">Hoje: ' + (rep.meals ? '🍽 ' : '') + (rep.nap ? '😴 ' : '') + (rep.bathroom ? '🚽 ' : '') + KC.esc(rep.mood || '') + (rep.notes ? '<br><small style="color:var(--mut)">' + KC.esc(rep.notes) + '</small>' : '') + '</p>';

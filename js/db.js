@@ -135,19 +135,35 @@ const KC = (() => {
   const guardiansOf = cid => DB.guardians.filter(g => g.childId === cid);
   const childrenOfUser = uid_ => DB.guardians.filter(g => g.userId === uid_).map(g => Object.assign({}, g, { child: DB.children.find(c => c.id === g.childId) })).filter(x => x.child);
 
-  function toggleAttendance(childId, source) {
+  function markAttendance(childId, action, source, actorRole) {
+    const isGuardian = actorRole === 'guardian';
+    const by = isGuardian ? 'pelo responsável' : 'pelo cuidador';
+    const targetRole = isGuardian ? 'cuidador' : 'guardian';
+    const today = new Date().toDateString();
+    const todays = DB.sessions.filter(s => s.childId === childId && new Date(s.checkIn).toDateString() === today);
+    if (action === 'in') {
+      const open = openSession(childId);
+      if (open) return { ok: false, msg: 'Entrada já registrada ' + by + ' às ' + fmtDT(open.checkIn) + ' — vale o primeiro registro' };
+      if (todays.length) return { ok: false, msg: 'Entrada e saída de hoje já registradas — vale o primeiro registro' };
+      const s = { id: uid('S'), childId, checkIn: nowISO(), checkOut: null, invoiced: false, source: source || 'manual' };
+      DB.sessions.push(s);
+      notify('🏫 Entrada registrada: ' + childName(childId) + ' (' + by + ')', targetRole);
+      save();
+      return { ok: true, action: 'in', session: s };
+    }
     const open = openSession(childId);
     if (open) {
       open.checkOut = nowISO();
-      notify('🚪 Saída registrada: ' + childName(childId), 'guardian');
+      notify('🚪 Saída registrada: ' + childName(childId) + ' (' + by + ')', targetRole);
       save();
-      return { action: 'out', session: open };
+      return { ok: true, action: 'out', session: open };
     }
-    const s = { id: uid('S'), childId, checkIn: nowISO(), checkOut: null, invoiced: false, source: source || 'manual' };
-    DB.sessions.push(s);
-    notify('🏫 Entrada registrada: ' + childName(childId), 'guardian');
-    save();
-    return { action: 'in', session: s };
+    if (todays.length) return { ok: false, msg: 'Saída já registrada ' + by + ' às ' + fmtDT(todays[0].checkOut) + ' — vale o primeiro registro' };
+    return { ok: false, msg: 'Nenhuma entrada registrada hoje para ' + childName(childId) };
+  }
+
+  function toggleAttendance(childId, source, actorRole) {
+    return markAttendance(childId, openSession(childId) ? 'out' : 'in', source, actorRole);
   }
 
   function ensureQR(childId) {
@@ -213,7 +229,7 @@ const KC = (() => {
   return {
     get DB() { return DB },
     load, save, login, logout: endSession, startSession, endSession, currentUser, changePass,
-    calcSession, notify, toggleAttendance, openSession, childName, guardiansOf, childrenOfUser,
+    calcSession, notify, markAttendance, toggleAttendance, openSession, childName, guardiansOf, childrenOfUser,
     ensureQR, qrToken, parseQR, genInvoices, payInvoice, onSync,
     uid, nowISO, esc, fmtBRL, fmtDT, fmtD2, fmtDur, toLocal
   };
