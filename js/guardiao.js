@@ -76,13 +76,15 @@ function childCard(link) {
   let html = '<div class="card"><div class="lbl">' + KC.esc(c.name) + ' · ' + KC.esc(c.group) + '</div>';
   if (open) {
     html += '<div class="num" style="color:var(--ok)">PRESENTE</div><small style="color:var(--mut)">Entrada: ' + KC.fmtDT(open.checkIn) + ' · ' + KC.fmtDur(KC.calcSession(open).raw) + '</small>';
-    html += '<button class="btn sm" style="margin-top:10px" onclick="doGuardianMark(\'' + c.id + '\',\'out\')">🚪 Marcar saída</button>';
   } else if (done) {
     html += '<div class="num" style="color:var(--mut);font-size:18px">EM CASA</div><small style="color:var(--mut)">Hoje: entrada ' + KC.fmtDT(done.checkIn) + ' · saída ' + KC.fmtDT(done.checkOut) + '</small>';
   } else {
     html += '<div class="num" style="color:var(--mut);font-size:18px">AUSENTE</div>';
-    html += '<button class="btn sm ok" style="margin-top:10px" onclick="doGuardianMark(\'' + c.id + '\',\'in\')">🏫 Marcar chegada</button>';
   }
+  html += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
+    + '<button class="btn sm ok" onclick="doGuardianMark(\'' + c.id + '\',\'in\')">🏫 Marcar entrada</button>'
+    + '<button class="btn sm" onclick="doGuardianMark(\'' + c.id + '\',\'out\')">🚪 Marcar saída</button>'
+    + '</div>';
   if (c.allergies) html += '<p style="margin-top:8px;font-size:12px;color:var(--bad)">⚠️ Alergia: ' + KC.esc(c.allergies) + '</p>';
   const rep = KC.DB.reports.find(x => x.childId === c.id && x.date === new Date().toDateString());
   if (rep) html += '<p style="margin-top:8px;font-size:13px">Hoje: ' + (rep.meals ? '🍽 ' : '') + (rep.nap ? '😴 ' : '') + (rep.bathroom ? '🚽 ' : '') + KC.esc(rep.mood || '') + (rep.notes ? '<br><small style="color:var(--mut)">' + KC.esc(rep.notes) + '</small>' : '') + '</p>';
